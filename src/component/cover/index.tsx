@@ -35,11 +35,13 @@ const CONTENTS = [
  */
 export const Cover = ({
   onOpenDonation,
+  revealReady = true,
 }: {
   onOpenDonation?: () => void
+  revealReady?: boolean
 }) => {
   return (
-    <LazyDiv className="card cover-editorial">
+    <LazyDiv className="card cover-editorial" enabled={revealReady}>
       {/* 상단 시네마틱 헤더 */}
       <div className="cover-header-tag">
         <span className="serif-eyebrow">WEDDING INVITATION</span>

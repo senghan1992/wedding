@@ -64,6 +64,8 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      transform: scale(1.055);
+      transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .image-soft-gradient {
@@ -199,6 +201,52 @@
 
         &:active {
           transform: scale(0.95);
+        }
+      }
+    }
+  }
+
+  /* 스크롤/진입 시 순차 등장 애니메이션 */
+  &:not(.lazy-active) {
+    .cover-header-tag,
+    .cover-image-container,
+    .names-row,
+    .schedule-box,
+    .contents-label,
+    .contents-chip {
+      opacity: 0;
+    }
+  }
+
+  &.lazy-active {
+    .cover-header-tag {
+      animation: reveal-down 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+    }
+
+    .cover-image-container {
+      animation: reveal-scale 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+
+      .main-cover-photo {
+        transform: scale(1);
+      }
+    }
+
+    .names-row {
+      animation: reveal-up 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+    }
+
+    .schedule-box {
+      animation: reveal-up 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+    }
+
+    .contents-label {
+      animation: reveal-soft 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+    }
+
+    .contents-chip {
+      @for $i from 1 through 4 {
+        &:nth-child(#{$i}) {
+          animation: reveal-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) #{0.38s + ($i * 0.05s)} both;
         }
       }
     }

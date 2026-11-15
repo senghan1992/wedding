@@ -143,9 +143,6 @@ export const Location = () => {
                   넓고 쾌적한 지하주차장 · 하객 <b>2시간 무료 주차</b>
                 </div>
               </div>
-              <div className="tab-note">
-                네비에 <b>지타워컨벤션</b> 검색 후 디지털로26길로 진입해 주세요
-              </div>
             </div>
           )}
         </div>

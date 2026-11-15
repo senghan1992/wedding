@@ -80,6 +80,11 @@
         cursor: pointer;
         white-space: nowrap;
         flex-shrink: 0;
+        transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+
+        &:active {
+          transform: scale(0.94);
+        }
 
         &.copied {
           background: var(--theme-color);
@@ -300,11 +305,16 @@
         cursor: pointer;
         white-space: nowrap;
         letter-spacing: -0.01em;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+        &:active {
+          transform: scale(0.96);
+        }
 
         &.active {
           background: #ffffff;
           color: var(--dark-color);
-          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
         }
       }
     }
@@ -426,6 +436,62 @@
           }
         }
       }
+
+      /* 교통편 탭 전환 시 부드러운 콘텐츠 등장 애니메이션 */
+      .tab-pane {
+        animation: reveal-up 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+        .step-item {
+          @for $i from 1 through 3 {
+            &:nth-child(#{$i}) {
+              animation: reveal-up 0.48s cubic-bezier(0.22, 1, 0.36, 1) #{0.04s * $i} both;
+            }
+          }
+        }
+
+        .car-info-box {
+          @for $i from 1 through 2 {
+            &:nth-child(#{$i}) {
+              animation: reveal-up 0.48s cubic-bezier(0.22, 1, 0.36, 1) #{0.05s * $i} both;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  /* 스크롤 진입 시 순차 등장 애니메이션 */
+  &:not(.lazy-active) {
+    .section-header .script-title,
+    .section-header .location-name,
+    .section-header .addr-badge-group,
+    .map-wrapper,
+    .transport-section {
+      opacity: 0;
+    }
+  }
+
+  &.lazy-active {
+    .section-header {
+      .script-title {
+        animation: reveal-down 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+      }
+
+      .location-name {
+        animation: reveal-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.11s both;
+      }
+
+      .addr-badge-group {
+        animation: reveal-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.17s both;
+      }
+    }
+
+    .map-wrapper {
+      animation: reveal-scale 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+    }
+
+    .transport-section {
+      animation: reveal-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
     }
   }
 }

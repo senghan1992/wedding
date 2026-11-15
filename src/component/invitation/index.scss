@@ -274,6 +274,65 @@
       }
     }
   }
+
+  /* 스크롤 진입 시 편지를 읽듯 순차 등장하는 애니메이션 */
+  &:not(.lazy-active) {
+    h2.english,
+    .invitation-headline,
+    .invitation-text p,
+    .name-block,
+    .fact-item,
+    .dining-guide-text,
+    .btn-wrapper {
+      opacity: 0;
+    }
+  }
+
+  &.lazy-active {
+    h2.english {
+      animation: reveal-down 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+    }
+
+    .invitation-headline {
+      animation: reveal-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    }
+
+    .invitation-text p {
+      @for $i from 1 through 5 {
+        &:nth-child(#{$i}) {
+          animation: reveal-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) #{0.14s + ($i * 0.06s)} both;
+        }
+      }
+    }
+
+    .name-block {
+      animation: reveal-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both;
+    }
+
+    .fact-item {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.32s ease;
+
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(60, 48, 38, 0.05);
+      }
+
+      @for $i from 1 through 4 {
+        &:nth-child(#{$i}) {
+          animation: reveal-up 0.68s cubic-bezier(0.22, 1, 0.36, 1) #{0.5s + ($i * 0.05s)} both;
+        }
+      }
+    }
+
+    .dining-guide-text {
+      animation: reveal-soft 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.74s both;
+    }
+
+    .btn-wrapper {
+      animation: reveal-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.8s both;
+    }
+  }
 }
 
 .contact-modal {

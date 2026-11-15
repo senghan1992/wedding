@@ -253,4 +253,44 @@
       white-space: nowrap;
     }
   }
+
+  /* 스크롤 진입 시 순차 등장 애니메이션 */
+  &:not(.lazy-active) {
+    .moments-header .script-subtitle,
+    .moments-header .moments-title,
+    .moments-header .moments-desc,
+    .moments-photo-showcase,
+    .bottom-caption,
+    .all-photo-btn {
+      opacity: 0;
+    }
+  }
+
+  &.lazy-active {
+    .moments-header {
+      .script-subtitle {
+        animation: reveal-down 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+      }
+
+      .moments-title {
+        animation: reveal-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.11s both;
+      }
+
+      .moments-desc {
+        animation: reveal-up 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.17s both;
+      }
+    }
+
+    .moments-photo-showcase {
+      animation: reveal-scale 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+    }
+
+    .bottom-caption {
+      animation: reveal-soft 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
+    }
+
+    .all-photo-btn {
+      animation: reveal-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+    }
+  }
 }

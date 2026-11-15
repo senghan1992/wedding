@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef } from "react"
 import { useKakao, useNaver } from "../store"
 import nmapIcon from "../../icons/nmap-icon.png"
-import knaviIcon from "../../icons/knavi-icon.png"
+import kmapIcon from "../../icons/kmap-icon.png"
 import tmapIcon from "../../icons/tmap-icon.png"
 import LockIcon from "../../icons/lock-icon.svg?react"
 import UnlockIcon from "../../icons/unlock-icon.svg?react"
@@ -76,7 +76,7 @@ export const Map = () => {
           네이버 지도
         </button>
 
-        {/* 카카오 내비/지도 연동 */}
+        {/* 카카오 맵 연동 */}
         <button
           onClick={() => {
             const isMobile = checkDevice() !== "other"
@@ -95,8 +95,8 @@ export const Map = () => {
             }
           }}
         >
-          <img src={knaviIcon} alt="kakao-navi-icon" />
-          카카오 내비
+          <img src={kmapIcon} alt="kakao-map-icon" />
+          카카오 맵
         </button>
 
         {/* 티맵 연동 */}

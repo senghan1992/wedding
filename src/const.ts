@@ -91,19 +91,19 @@ export const BRIDE_INFO = [
     relation: "신부",
     name: BRIDE_FULLNAME,
     phone: "010-3999-1796",
-    account: "신부 계좌번호 입력",
+    account: "카카오뱅크 3333140381976",
   },
   {
     relation: "신부 아버지",
     name: BRIDE_FATHER,
-    phone: "010-0000-0000",
-    account: "신부 아버지 계좌번호 입력",
+    phone: "010-8880-9977",
+    account: "농협 312-0163-8251-21",
   },
   {
     relation: "신부 어머니",
     name: BRIDE_MOTHER,
-    phone: "010-0000-0000",
-    account: "신부 어머니 계좌번호 입력",
+    phone: "010-7590-2626",
+    account: "농협 131-02-240342",
   },
 ]
 

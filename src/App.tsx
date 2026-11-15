@@ -8,6 +8,7 @@ import { WeddingDay } from "./component/weddingDay"
 import { ShareButton } from "./component/shareButton"
 import { TopButton } from "./component/topButton"
 import { DonationModal } from "./component/donationModal"
+import { IntroSplash } from "./component/introSplash"
 import { SECTION_IDS } from "./const"
 
 /**
@@ -53,11 +54,21 @@ const PageProgress = () => {
  */
 function App() {
   const [donationModalOpen, setDonationModalOpen] = useState(false)
+  const [showIntro, setShowIntro] = useState(true)
+  const [coverRevealReady, setCoverRevealReady] = useState(false)
 
   return (
     <div className="background">
+      {/* 최초 진입 시 화사한 오프닝 인트로 */}
+      {showIntro && (
+        <IntroSplash
+          onStartReveal={() => setCoverRevealReady(true)}
+          onComplete={() => setShowIntro(false)}
+        />
+      )}
+
       {/* 배경 애니메이션 효과 (꽃잎 내리기) */}
-      <BGEffect />
+      <BGEffect isIntroActive={showIntro} />
 
       {/* 현재 페이지 진행률 */}
       <PageProgress />
@@ -66,7 +77,10 @@ function App() {
       <main className="snap-scroll-viewport">
         {/* 1. 메인 커버 섹션 */}
         <section id={SECTION_IDS.cover} className="snap-page-container">
-          <Cover onOpenDonation={() => setDonationModalOpen(true)} />
+          <Cover
+            onOpenDonation={() => setDonationModalOpen(true)}
+            revealReady={coverRevealReady}
+          />
         </section>
 
         {/* 2. 모시는 글 및 하객 요약 안내 */}

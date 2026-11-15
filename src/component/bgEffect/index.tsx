@@ -1,174 +1,240 @@
 import { useEffect, useRef } from "react"
-import patelUrl from "../../icons/petal.png"
 
-// 꽃잎의 이동 및 회전 속도 설정
-const X_SPEED = 0.6
-const X_SPEED_VARIANCE = 0.8
-
-const Y_SPEED = 0.4
-const Y_SPEED_VARIANCE = 0.4
-
-const FLIP_SPEED_VARIANCE = 0.02
+// 우아한 샴페인 블러쉬 & 페일 로즈 벚꽃 팔레트
+const PETAL_PALETTES = [
+  { inner: "#fdf6f7", outer: "#f5ccd5", stroke: "rgba(218, 152, 168, 0.18)" },
+  { inner: "#fbf0f2", outer: "#efc0cc", stroke: "rgba(210, 144, 162, 0.16)" },
+  { inner: "#fff9fa", outer: "#f8d8df", stroke: "rgba(222, 165, 178, 0.15)" },
+  { inner: "#faebee", outer: "#e9b6c4", stroke: "rgba(205, 138, 156, 0.18)" },
+]
 
 /**
- * 개별 꽃잎 객체를 관리하는 클래스입니다.
+ * 개별 벚꽃 잎사귀 객체를 관리하는 클래스입니다.
+ * 바람결에 흔들리며 회전하고 입체적으로 팔랑이는 봄 꽃잎 물리 효과를 구현합니다.
  */
 class Petal {
-  x: number
-  y: number
-  w: number = 0
-  h: number = 0
+  x: number = 0
+  y: number = 0
+  size: number = 0
   opacity: number = 0
+  rotation: number = 0
+  rotationSpeed: number = 0
   flip: number = 0
+  flipSpeed: number = 0
+  swayPhase: number = 0
+  swaySpeed: number = 0
+  swayAmplitude: number = 0
   xSpeed: number = 0
   ySpeed: number = 0
-  flipSpeed: number = 0
+  palette: (typeof PETAL_PALETTES)[number]
 
   constructor(
-    private canvas: HTMLCanvasElement,
+    private width: number,
+    private height: number,
     private ctx: CanvasRenderingContext2D,
-    private petalImg: HTMLImageElement,
+    initialSpread: boolean = true,
   ) {
-    // 초기 위치 무작위 설정
-    this.x = Math.random() * canvas.width
-    this.y = Math.random() * canvas.height * 2 - canvas.height
-
-    this.initialize()
+    this.palette =
+      PETAL_PALETTES[Math.floor(Math.random() * PETAL_PALETTES.length)]
+    this.initialize(initialSpread)
   }
 
   /**
-   * 꽃잎의 크기, 투명도, 속도 등을 무작위로 초기화합니다.
+   * 화면 크기 업데이트 시 경계 값을 갱신합니다.
    */
-  initialize() {
-    this.w = 25 + Math.random() * 15
-    this.h = 20 + Math.random() * 10
-    this.opacity = this.w / 80
-    this.flip = Math.random()
-
-    this.xSpeed = X_SPEED + Math.random() * X_SPEED_VARIANCE
-    this.ySpeed = Y_SPEED + Math.random() * Y_SPEED_VARIANCE
-    this.flipSpeed = Math.random() * FLIP_SPEED_VARIANCE
+  setBounds(width: number, height: number) {
+    this.width = width
+    this.height = height
   }
 
   /**
-   * 화면에 꽃잎을 그립니다.
+   * 꽃잎의 크기, 투명도, 회전/흔들림 속도를 원근감 있게 초기화합니다.
    */
-  draw() {
-    // 화면 밖으로 나갔을 경우 초기화 및 재배치
-    if (this.y > this.canvas.height || this.x > this.canvas.width) {
-      this.initialize()
+  initialize(initialSpread: boolean = false) {
+    // 0(멀리 있는 작은 꽃잎) ~ 1(가까이 있는 큰 꽃잎) 깊이 값
+    const depth = Math.random()
+    this.size = 7 + depth * 9
+    this.opacity = 0.52 + depth * 0.36
+    this.palette =
+      PETAL_PALETTES[Math.floor(Math.random() * PETAL_PALETTES.length)]
 
-      const rand = Math.random() * (this.canvas.width + this.canvas.height)
-      if (rand > this.canvas.width) {
-        this.x = 0
-        this.y = rand - this.canvas.width
+    if (initialSpread) {
+      this.x = Math.random() * this.width
+      this.y = Math.random() * this.height
+    } else {
+      // 화면 상단 또는 왼쪽 가장자리에서 자연스럽게 유입
+      if (Math.random() < 0.72) {
+        this.x = Math.random() * (this.width + 80) - 40
+        this.y = -this.size * 2
       } else {
-        this.x = rand
-        this.y = 0
+        this.x = -this.size * 2
+        this.y = Math.random() * this.height * 0.65
       }
     }
-    this.ctx.globalAlpha = this.opacity
-    this.ctx.drawImage(
-      this.petalImg,
-      this.x,
-      this.y,
-      this.w * (0.6 + Math.abs(Math.cos(this.flip)) / 3),
-      this.h * (0.8 + Math.abs(Math.sin(this.flip)) / 5),
-    )
+
+    this.rotation = Math.random() * Math.PI * 2
+    this.rotationSpeed = (Math.random() - 0.5) * 0.025
+    this.flip = Math.random() * Math.PI * 2
+    this.flipSpeed = 0.018 + Math.random() * 0.024
+
+    // 봄바람에 좌우로 살랑이는 사인파 파라미터
+    this.swayPhase = Math.random() * Math.PI * 2
+    this.swaySpeed = 0.015 + Math.random() * 0.02
+    this.swayAmplitude = 0.35 + depth * 0.55
+
+    // 낙하 및 바람 이동 속도 (한층 여유롭고 우아한 속도감)
+    this.xSpeed = 0.2 + depth * 0.38 + Math.random() * 0.2
+    this.ySpeed = 0.42 + depth * 0.52 + Math.random() * 0.24
   }
 
   /**
-   * 꽃잎의 위치를 업데이트하고 다시 그립니다.
+   * 캔버스에 벚꽃잎 모양(끝부분 V자 노치 포함)을 부드러운 그라데이션으로 그립니다.
+   */
+  draw() {
+    if (
+      this.y > this.height + this.size * 2 ||
+      this.x > this.width + this.size * 2
+    ) {
+      this.initialize(false)
+    }
+
+    const ctx = this.ctx
+    const s = this.size
+    // 입체감 있는 팔랑임 스케일 (너무 납작해지지 않도록 최소 두께 유지)
+    const flipScale = 0.35 + 0.65 * Math.abs(Math.cos(this.flip))
+
+    ctx.save()
+    ctx.globalAlpha = this.opacity
+    ctx.translate(this.x, this.y)
+    ctx.rotate(this.rotation)
+    ctx.scale(1, flipScale)
+
+    const grad = ctx.createLinearGradient(0, -s, 0, s)
+    grad.addColorStop(0, this.palette.outer)
+    grad.addColorStop(0.6, this.palette.inner)
+    grad.addColorStop(1, "#ffffff")
+
+    ctx.beginPath()
+    // 아래쪽 꼭짓점(꽃받침 쪽)에서 시작해 좌우로 둥글게 퍼지며 끝이 살짝 갈라진 벚꽃잎 패스
+    ctx.moveTo(0, s * 0.85)
+    ctx.bezierCurveTo(-s * 0.9, s * 0.35, -s * 0.85, -s * 0.65, -s * 0.22, -s * 0.92)
+    ctx.lineTo(0, -s * 0.68)
+    ctx.lineTo(s * 0.22, -s * 0.92)
+    ctx.bezierCurveTo(s * 0.85, -s * 0.65, s * 0.9, s * 0.35, 0, s * 0.85)
+    ctx.closePath()
+
+    ctx.fillStyle = grad
+    ctx.fill()
+    ctx.lineWidth = 0.6
+    ctx.strokeStyle = this.palette.stroke
+    ctx.stroke()
+
+    ctx.restore()
+  }
+
+  /**
+   * 매 프레임 꽃잎의 위치와 회전 각도를 업데이트하고 렌더링합니다.
    */
   animate() {
-    this.x += this.xSpeed
+    this.swayPhase += this.swaySpeed
+    this.x += this.xSpeed + Math.sin(this.swayPhase) * this.swayAmplitude
     this.y += this.ySpeed
+    this.rotation += this.rotationSpeed
     this.flip += this.flipSpeed
     this.draw()
   }
 }
 
 /**
- * 배경에 꽃잎이 내리는 애니메이션 효과를 주는 컴포넌트입니다.
+ * 배경에 봄 벚꽃 잎사귀가 흩날리는 애니메이션 효과를 주는 컴포넌트입니다.
  *
  * @returns {JSX.Element} 배경 효과 컴포넌트
  */
-export const BGEffect = () => {
+export const BGEffect = ({ isIntroActive = false }: { isIntroActive?: boolean }) => {
   const ref = useRef<HTMLCanvasElement>({} as HTMLCanvasElement)
   const petalsRef = useRef<Petal[]>([])
   const resizeTimeoutRef = useRef(0)
   const animationFrameIdRef = useRef(0)
 
   useEffect(() => {
-    const canvas = ref.current
-    canvas.width = window.innerWidth
-    canvas.height = window.innerHeight
+    // 모션 감소 설정을 켠 사용자에게는 애니메이션을 생략합니다.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return
+    }
 
-    const ctx = canvas.getContext("2d") as CanvasRenderingContext2D
-    const petalImg = new Image()
-    petalImg.src = patelUrl
+    const canvas = ref.current
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return
+
+    const updateCanvasSize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const w = window.innerWidth
+      const h = window.innerHeight
+      canvas.width = Math.floor(w * dpr)
+      canvas.height = Math.floor(h * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      return { w, h }
+    }
+
+    const { w: initW, h: initH } = updateCanvasSize()
 
     /**
      * 화면 크기에 따른 적절한 꽃잎 개수를 계산합니다.
+     * 모바일에서도 봄 느낌이 충분히 살도록 최소/최대 개수를 보장합니다.
      */
-    const getPetalNum = () => {
-      return Math.floor((window.innerWidth * window.innerHeight) / 30000)
+    const getPetalNum = (w: number, h: number) => {
+      return Math.max(16, Math.min(34, Math.floor((w * h) / 20000)))
     }
 
-    /**
-     * 꽃잎들을 생성하고 초기화합니다.
-     */
-    const initializePetals = () => {
-      const count = getPetalNum()
-      const petals = []
+    const initializePetals = (w: number, h: number) => {
+      const count = getPetalNum(w, h)
+      const petals: Petal[] = []
       for (let i = 0; i < count; i++) {
-        petals.push(new Petal(canvas, ctx, petalImg))
+        petals.push(new Petal(w, h, ctx, true))
       }
       petalsRef.current = petals
     }
 
-    initializePetals()
+    initializePetals(initW, initH)
 
-    /**
-     * 매 프레임마다 꽃잎을 렌더링합니다.
-     */
     const render = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
       petalsRef.current.forEach((petal) => petal.animate())
       animationFrameIdRef.current = requestAnimationFrame(render)
     }
 
     render()
 
-    /**
-     * 화면 크기 변경 시 캔버스 크기를 조정하고 꽃잎 개수를 조절합니다.
-     */
     const onResize = () => {
       clearTimeout(resizeTimeoutRef.current)
       resizeTimeoutRef.current = window.setTimeout(() => {
-        canvas.width = window.innerWidth
-        canvas.height = window.innerHeight
-        const newPetalNum = getPetalNum()
+        const { w, h } = updateCanvasSize()
+        petalsRef.current.forEach((petal) => petal.setBounds(w, h))
+        const newPetalNum = getPetalNum(w, h)
         if (newPetalNum > petalsRef.current.length) {
           for (let i = petalsRef.current.length; i < newPetalNum; i++) {
-            petalsRef.current.push(new Petal(canvas, ctx, petalImg))
+            petalsRef.current.push(new Petal(w, h, ctx, true))
           }
         } else if (newPetalNum < petalsRef.current.length) {
           petalsRef.current.splice(newPetalNum)
         }
-      }, 100)
+      }, 120)
     }
 
     window.addEventListener("resize", onResize)
 
     return () => {
       window.removeEventListener("resize", onResize)
+      clearTimeout(resizeTimeoutRef.current)
       cancelAnimationFrame(animationFrameIdRef.current)
     }
   }, [])
 
   return (
-    <div className="bg-effect">
+    <div
+      className={`bg-effect ${isIntroActive ? "intro-active" : ""}`}
+      aria-hidden="true"
+    >
       <canvas ref={ref} />
     </div>
   )

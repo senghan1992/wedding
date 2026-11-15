@@ -75,11 +75,62 @@ $colors: (
 @keyframes lazy-fade-in {
   from {
     opacity: 0;
-    transform: translateY(1rem);
+    transform: translateY(0.75rem);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* 고급스러운 에디토리얼 모션 키프레임 (바운스 없이 실크처럼 감속) */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes reveal-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes reveal-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes reveal-soft {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
   }
 }
 
@@ -255,8 +306,8 @@ button {
         opacity: 0;
         &.lazy-active {
           animation-name: lazy-fade-in;
-          animation-duration: 0.65s;
-          animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+          animation-duration: 0.75s;
+          animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
           animation-fill-mode: forwards;
           opacity: 1;
         }
@@ -264,6 +315,15 @@ button {
         @media print {
           opacity: 1 !important;
           animation-name: none !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          opacity: 1 !important;
+          animation: none !important;
+          * {
+            animation: none !important;
+            transition: none !important;
+          }
         }
       }
     }
