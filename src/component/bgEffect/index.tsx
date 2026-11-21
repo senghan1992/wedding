@@ -153,7 +153,6 @@ class Petal {
 export const BGEffect = ({ isIntroActive = false }: { isIntroActive?: boolean }) => {
   const ref = useRef<HTMLCanvasElement>({} as HTMLCanvasElement)
   const petalsRef = useRef<Petal[]>([])
-  const resizeTimeoutRef = useRef(0)
   const animationFrameIdRef = useRef(0)
 
   useEffect(() => {
@@ -166,14 +165,30 @@ export const BGEffect = ({ isIntroActive = false }: { isIntroActive?: boolean })
     const ctx = canvas.getContext("2d")
     if (!ctx) return
 
+    // 현재 캔버스의 배율(dpr)
+    let dpr = 1
+
+    /**
+     * 캔버스 백킹 스토어를 실제 표시 크기에 맞춰 갱신합니다.
+     *
+     * [주의] 창 크기(window.innerWidth/innerHeight)가 아닌 캔버스 자체의
+     * 사각형을 기준으로 삼습니다. 모바일에서 핀치 줌을 걸면 창 크기는
+     * 순간적으로 작아지지만 캔버스가 그려지는 영역은 그대로이므로,
+     * 창 크기 기준으로 계산하면 비트맵이 잘리거나 늘어난 채 남게 됩니다.
+     */
     const updateCanvasSize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const w = window.innerWidth
-      const h = window.innerHeight
-      canvas.width = Math.floor(w * dpr)
-      canvas.height = Math.floor(h * dpr)
+      const rect = canvas.getBoundingClientRect()
+      const cssWidth = Math.max(1, rect.width || window.innerWidth)
+      const cssHeight = Math.max(1, rect.height || window.innerHeight)
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+
+      const pixelWidth = Math.floor(cssWidth * dpr)
+      const pixelHeight = Math.floor(cssHeight * dpr)
+      // 크기가 그대로면 캔버스를 초기화하지 않는다(불필요한 잔상 방지)
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      return { w, h }
+      return { w: cssWidth, h: cssHeight }
     }
 
     const { w: initW, h: initH } = updateCanvasSize()
@@ -198,7 +213,12 @@ export const BGEffect = ({ isIntroActive = false }: { isIntroActive?: boolean })
     initializePetals(initW, initH)
 
     const render = () => {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
+      // 매 프레임 백킹 스토어 전체를 지워 잔상을 완전히 제거합니다.
+      // (화면 크기와 무관하게 전체 영역을 지우므로 일부 영역만 남아
+      //  꽃잎이 이어져 보이는 현상이 발생하지 않습니다.)
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       petalsRef.current.forEach((petal) => petal.animate())
       animationFrameIdRef.current = requestAnimationFrame(render)
     }
@@ -206,26 +226,25 @@ export const BGEffect = ({ isIntroActive = false }: { isIntroActive?: boolean })
     render()
 
     const onResize = () => {
-      clearTimeout(resizeTimeoutRef.current)
-      resizeTimeoutRef.current = window.setTimeout(() => {
-        const { w, h } = updateCanvasSize()
-        petalsRef.current.forEach((petal) => petal.setBounds(w, h))
-        const newPetalNum = getPetalNum(w, h)
-        if (newPetalNum > petalsRef.current.length) {
-          for (let i = petalsRef.current.length; i < newPetalNum; i++) {
-            petalsRef.current.push(new Petal(w, h, ctx, true))
-          }
-        } else if (newPetalNum < petalsRef.current.length) {
-          petalsRef.current.splice(newPetalNum)
+      const { w, h } = updateCanvasSize()
+      petalsRef.current.forEach((petal) => petal.setBounds(w, h))
+      const newPetalNum = getPetalNum(w, h)
+      if (newPetalNum > petalsRef.current.length) {
+        for (let i = petalsRef.current.length; i < newPetalNum; i++) {
+          petalsRef.current.push(new Petal(w, h, ctx, true))
         }
-      }, 120)
+      } else if (newPetalNum < petalsRef.current.length) {
+        petalsRef.current.splice(newPetalNum)
+      }
     }
 
     window.addEventListener("resize", onResize)
+    // 모바일 핀치 줌 등 시각 뷰포트 변화도 함께 반영
+    window.visualViewport?.addEventListener("resize", onResize)
 
     return () => {
       window.removeEventListener("resize", onResize)
-      clearTimeout(resizeTimeoutRef.current)
+      window.visualViewport?.removeEventListener("resize", onResize)
       cancelAnimationFrame(animationFrameIdRef.current)
     }
   }, [])
