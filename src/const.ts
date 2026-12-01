@@ -79,7 +79,7 @@ export const SECTION_IDS = {
 // 신부 정보 설정
 export const BRIDE_FULLNAME = "김소윤"
 export const BRIDE_FIRSTNAME = "소윤"
-export const BRIDE_TITLE = "딸"
+export const BRIDE_TITLE = "차녀"
 export const BRIDE_FATHER = "김태을"
 export const BRIDE_MOTHER = "이정민"
 
@@ -110,7 +110,7 @@ export const BRIDE_INFO = [
 // 신랑 정보 설정
 export const GROOM_FULLNAME = "변승환"
 export const GROOM_FIRSTNAME = "승환"
-export const GROOM_TITLE = "아들"
+export const GROOM_TITLE = "장남"
 export const GROOM_FATHER = "변광섭"
 export const GROOM_MOTHER = "김수정"
 
