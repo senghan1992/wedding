@@ -91,7 +91,7 @@ export const BRIDE_INFO = [
     relation: "신부",
     name: BRIDE_FULLNAME,
     phone: "010-3999-1796",
-    account: "카카오뱅크 3333140381976",
+    account: "하나은행 26889060067007",
   },
   {
     relation: "신부 아버지",
@@ -128,12 +128,12 @@ export const GROOM_INFO = [
     relation: "신랑 아버지",
     name: GROOM_FATHER,
     phone: "010-0000-0000",
-    account: "신랑 아버지 계좌번호 입력",
+    account: "신한은행 110-291-421144",
   },
   {
     relation: "신랑 어머니",
     name: GROOM_MOTHER,
     phone: "010-0000-0000",
-    account: "신랑 어머니 계좌번호 입력",
+    account: "신한은행 110-291-421144",
   },
 ]

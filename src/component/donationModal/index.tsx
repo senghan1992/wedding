@@ -19,12 +19,14 @@ export const DonationModal = ({
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
 
   const handleCopyAccount = async (account: string, key: string) => {
+    // 화면에는 은행명·하이픈 그대로 표시하고, 클립보드에는 숫자만 복사 (은행앱 붙여넣기용)
+    const accountNumberOnly = account.replace(/[^0-9]/g, "")
     try {
       if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(account)
+        await navigator.clipboard.writeText(accountNumberOnly)
       } else {
         const textArea = document.createElement("textarea")
-        textArea.value = account
+        textArea.value = accountNumberOnly
         document.body.appendChild(textArea)
         textArea.select()
         document.execCommand("copy")
